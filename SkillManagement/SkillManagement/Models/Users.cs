@@ -1,20 +1,21 @@
-﻿using System;
+﻿using Microsoft.AspNet.Identity.EntityFramework;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SkillManagement.Models
 {
-    public class User
+    public class User : IdentityUser
     {
-	[Key]
-	[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-	public int UserId { get; set; }
+	//[Key]
+	//[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+	//public int UserId { get; set; }
 
-	[Required]
-	public string UserName { get; set; }
+	//[Required]
+	//public string UserName { get; set; }
 
-	public string passwordHash { get; set; }
+	//public string passwordHash { get; set; }
 
 	public Boolean IsAdmin { get; set; }
 
