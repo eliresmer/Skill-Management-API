@@ -15,6 +15,8 @@ namespace SkillManagement.Models
 	public string Description { get; set; } //one skill = one description
 	public User User { get; set; } // one skill = one user
 
+	public Skill() { }   // EF needs this to load skills from the database
+
 	public Skill(string skillName, User user, string description, List<Keyword> keywords)
 	{
 	    this.SkillName = skillName;

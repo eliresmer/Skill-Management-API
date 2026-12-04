@@ -60,9 +60,9 @@ namespace SkillManagement.Controllers
 		Description = input.Description
 	    };
 
-	    if (input.UserId.HasValue)
+	    if (!string.IsNullOrEmpty(input.UserId))
 	    {
-		skill.User = db.Users.Find(input.UserId.Value);
+		skill.User = db.Users.Find(input.UserId);
 		if (skill.User == null)
 		    return BadRequest("No user with that id");
 	    }
@@ -91,9 +91,9 @@ namespace SkillManagement.Controllers
 	    skill.SkillName = input.SkillName;
 	    skill.Description = input.Description;
 
-	    if (input.UserId.HasValue)
+	    if (!string.IsNullOrEmpty(input.UserId))
 	    {
-		var user = db.Users.Find(input.UserId.Value);
+		var user = db.Users.Find(input.UserId);
 		if (user == null) return BadRequest("No user with that id");
 		skill.User = user;
 	    }

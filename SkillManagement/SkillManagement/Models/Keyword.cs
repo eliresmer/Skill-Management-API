@@ -10,6 +10,9 @@ namespace SkillManagement.Models
 	public string Key { get; set; } = string.Empty;
 	public List<Skill> Skills { get; set; } = new List<Skill>();  // many to many
 
+	public Keyword() { }
+
+
 	public Keyword(string key)
 	{
 	    this.Key = key;
