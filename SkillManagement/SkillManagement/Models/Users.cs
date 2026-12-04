@@ -20,6 +20,15 @@ namespace SkillManagement.Models
 	public Boolean IsAdmin { get; set; }
 
 	public ICollection<Skill> Skills { get; set; } = new List<Skill>(); //one user has many skills
+	public User()
+	{
+
+	}
+	public User(string username, string passwordHash, bool isAdmin) : base(username)
+	{
+	    this.IsAdmin = isAdmin;
+	    this.PasswordHash = passwordHash;
+	}
 
     }
 }

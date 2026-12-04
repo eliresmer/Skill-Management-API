@@ -6,10 +6,10 @@ namespace SkillManagement.Models
 {
     public class SkillManagementDBContext : IdentityDbContext<User>
     {
-	public SkillManagementDBContext() : base("groupC_db_alt")
+	public SkillManagementDBContext() : base("groupC_db")
 	{
-	    Database.SetInitializer(new MigrateDatabaseToLatestVersion<SkillManagementDBContext, SkillManagement.Migrations.Configuration>());
-
+	    //Database.SetInitializer(new MigrateDatabaseToLatestVersion<SkillManagementDBContext, SkillManagement.Migrations.Configuration>());
+	    Database.SetInitializer(new DBInitializer());
 	}
 
 	//public DbSet<User> Users { get; set; }

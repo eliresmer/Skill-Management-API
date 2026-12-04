@@ -35,7 +35,7 @@ namespace SkillManagement.Controllers
 	    var userManager = new UserManager<User>(new UserStore<User>(db));
 	    userManager.PasswordValidator = new PasswordValidator { RequiredLength = 6 };
 
-	    var user = new User { UserName = model.Username };
+	    var user = new User(model.Username, model.Password, false);
 	    IdentityResult result = await userManager.CreateAsync(user, model.Password);
 
 	    if (!result.Succeeded)

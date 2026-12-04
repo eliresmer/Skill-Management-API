@@ -14,5 +14,13 @@ namespace SkillManagement.Models
 	public List<Keyword> Keywords { get; set; } = new List<Keyword>(); // many to many
 	public string Description { get; set; } //one skill = one description
 	public User User { get; set; } // one skill = one user
+
+	public Skill(string skillName, User user, string description, List<Keyword> keywords)
+	{
+	    this.SkillName = skillName;
+	    this.User = user;
+	    this.Description = description;
+	    this.Keywords = keywords;
+	}
     }
 }
