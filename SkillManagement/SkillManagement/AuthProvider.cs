@@ -17,7 +17,7 @@ namespace SkillManagement
 	public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context)
 	{
 	    using (var db = new SkillManagementDBContext())
-	    using (var userManager = new UserManager<User>(new UserStore<User>(db)))
+	    using (var userManager = ApplicationUserManager.Create(db))
 	    {
 		User user = await userManager.FindAsync(context.UserName, context.Password);
 
