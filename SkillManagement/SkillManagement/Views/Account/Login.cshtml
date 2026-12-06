@@ -1,0 +1,123 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5f7;
+            display: flex;
+            justify-content: center;
+            padding-top: 80px;
+        }
+
+        .card {
+            background: #fff;
+            padding: 32px;
+            width: 320px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.1);
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 4px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 10px;
+            background: #2563eb;
+            color: #fff;
+            border: 0;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #msg {
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        .error {
+            color: #b91c1c;
+        }
+
+        .ok {
+            color: #15803d;
+        }
+
+        p.link {
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Login</h2>
+        <label for="username">Username</label>
+        <input id="username" autocomplete="username">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password">
+        <button id="btn">Login</button>
+        <div id="msg"></div>
+        <p class="link">No account yet? <a href="@Url.Action("Register", "Account")">Register</a></p>
+    </div>
+
+    <script>
+    const API = "";   
+    const HOME_URL = "@Url.Action("Index", "Home")";
+
+    const msg = document.getElementById("msg");
+    function show(text, ok) { msg.textContent = text; msg.className = ok ? "ok" : "error"; }
+
+    async function login() {
+          const username = document.getElementById("username").value.trim();
+          const password = document.getElementById("password").value;
+
+          if (!username || !password) return show("Username and password are required.", false);
+
+          try {
+
+            // Endpoint /token as form
+                const res = await fetch(API + "/token", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                  body: new URLSearchParams({ grant_type: "password", username: username, password: password })
+                });
+                const data = await res.json().catch(function () { return {}; });
+
+                if (!res.ok) return show(data.error_description || "Login failed.", false);
+
+                localStorage.setItem("token", data.access_token);
+                localStorage.setItem("username", username);
+                //window.location.href = HOME_URL;
+                show("Login successful!", true);
+          } catch (e) {
+                show("Cannot reach the server.", false);
+          }
+        }
+
+        document.getElementById("btn").addEventListener("click", login);
+        document.getElementById("password").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
+    </script>
+</body>
+</html>

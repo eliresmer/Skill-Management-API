@@ -8,8 +8,8 @@ namespace SkillManagement.Models
     {
 	public SkillManagementDBContext() : base("groupC_db")
 	{
-	    //Database.SetInitializer(new MigrateDatabaseToLatestVersion<SkillManagementDBContext, SkillManagement.Migrations.Configuration>());
-	    Database.SetInitializer(new DBInitializer());
+	    Database.SetInitializer(new MigrateDatabaseToLatestVersion<SkillManagementDBContext, SkillManagement.Migrations.Configuration>());
+	    //Database.SetInitializer(new DBInitializer()); this cause some problems when I login by my new account, so I comment it out first.
 	}
 
 	//public DbSet<User> Users { get; set; }

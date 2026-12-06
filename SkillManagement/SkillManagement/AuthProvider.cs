@@ -16,20 +16,23 @@ namespace SkillManagement
 
 	public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context)
 	{
-	    using (var db = new SkillManagementDBContext())
-	    using (var userManager = ApplicationUserManager.Create(db))
-	    {
-		User user = await userManager.FindAsync(context.UserName, context.Password);
-
-		if (user == null)
+	   
+		using (var db = new SkillManagementDBContext())
+		using (var userManager = ApplicationUserManager.Create(db))
 		{
-		    context.SetError("invalid_grant", "Wrong username or password.");
-		    return;
-		}
+		    User user = await userManager.FindAsync(context.UserName, context.Password);
 
-		var identity = await userManager.CreateIdentityAsync(user, context.Options.AuthenticationType);
-		context.Validated(identity);
-	    }
+		    if (user == null)
+		    {
+			context.SetError("invalid_grant", "Wrong username or password.");
+			return;
+		    }
+
+		    var identity = await userManager.CreateIdentityAsync(user, context.Options.AuthenticationType);
+		    context.Validated(identity);
+		}
+	    
+	    
 	}
     }
 }

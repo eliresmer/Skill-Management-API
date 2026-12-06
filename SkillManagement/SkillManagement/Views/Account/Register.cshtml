@@ -1,0 +1,153 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Register</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5f7;
+            display: flex;
+            justify-content: center;
+            padding-top: 80px;
+        }
+
+        .card {
+            background: #fff;
+            padding: 32px;
+            width: 320px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.1);
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 4px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+
+        .hint {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            font-style: italic;
+            color: #6b7280;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 10px;
+            background: #2563eb;
+            color: #fff;
+            border: 0;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+            button:disabled {
+                background: #93c5fd;
+                cursor: wait;
+            }
+
+        #msg {
+            margin-top: 14px;
+            font-size: 14px;
+            word-break: break-word;
+        }
+
+        .error {
+            color: #b91c1c;
+        }
+
+        .ok {
+            color: #15803d;
+        }
+
+        p.link {
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Register</h2>
+        <label for="username">Username</label>
+        <input id="username" autocomplete="username">
+
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="new-password">
+        <small class="hint">Password must be at least 6 characters long.</small>
+
+        <label for="confirm">Confirm password</label>
+        <input id="confirm" type="password" autocomplete="new-password">
+
+        <button id="btn">Create account</button>
+        <div id="msg"></div>
+        <p class="link">Already have an account? <a href="@Url.Action("Login", "Account")">Login</a></p>
+    </div>
+
+    <script>
+    const API = "";  
+    const LOGIN_URL = "@Url.Action("Login", "Account")";
+
+    const msg = document.getElementById("msg");
+    const btn = document.getElementById("btn");
+    function show(text, ok) { msg.textContent = text; msg.className = ok ? "ok" : "error"; }
+
+    btn.addEventListener("click", async function () {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("confirm").value;
+
+        if (!username) return show("Username is required.", false);
+        if (!password) return show("Password is required.", false);
+      //if (password.length < 6) return show("Password must be at least 6 characters long.", false);
+        if (password !== confirm) return show("Passwords do not match.", false);
+
+        
+        btn.disabled = true;
+        btn.textContent = "Creating...";
+        show("", true);
+
+          try {
+                const res = await fetch(API + "/api/auth/register", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ username: username, password: password })
+                });
+                const data = await res.json().catch(function () { return {}; });
+
+                if (!res.ok) {
+                  console.error("Register failed:", res.status, data);  
+                  const detail = data.ExceptionMessage ? " (" + data.ExceptionMessage + ")" : "";
+                  return show((data.Message || "Register failed.") + detail, false);
+                }
+
+                show("Account created! Redirecting to login...", true);
+                setTimeout(function () { window.location.href = LOGIN_URL; }, 1200);
+          } catch (e) {
+                show("Cannot reach the server.", false);
+          } finally {
+                btn.disabled = false;
+                btn.textContent = "Create account";
+          }
+    });
+    </script>
+</body>
+</html>

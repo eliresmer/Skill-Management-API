@@ -17,7 +17,8 @@ namespace SkillManagement
             AreaRegistration.RegisterAllAreas();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             GlobalConfiguration.Configure(WebApiConfig.Register);
-            BundleConfig.RegisterBundles(BundleTable.Bundles);
+	    RouteConfig.RegisterRoutes(RouteTable.Routes);
+	    BundleConfig.RegisterBundles(BundleTable.Bundles);
 	    
 	}
     }
