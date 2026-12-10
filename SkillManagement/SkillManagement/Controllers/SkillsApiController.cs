@@ -8,7 +8,7 @@ using System.Web.Http.Cors;
 namespace SkillManagement.Controllers
 {
     // On the CLASS, so every endpoint (GET, POST, PUT, DELETE) allows cross-site calls
-    [EnableCors(origins: "http://localhost", headers: "*", methods: "*")]
+    [EnableCors(origins: "*", headers: "*", methods: "*")]
     public class SkillsApiController : ApiController
     {
 	private readonly SkillManagementDBContext db = new SkillManagementDBContext();

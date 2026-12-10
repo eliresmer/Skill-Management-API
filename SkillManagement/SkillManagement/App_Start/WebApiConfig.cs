@@ -6,6 +6,7 @@ namespace SkillManagement
     {
 	public static void Register(HttpConfiguration config)
 	{
+	    config.EnableCors();
 	    config.MapHttpAttributeRoutes();
 
 	    // HTTP verb picks the method
@@ -16,7 +17,7 @@ namespace SkillManagement
 
 	    // Force to JSON to override broswer XML default 
 	    config.Formatters.Remove(config.Formatters.XmlFormatter);
-	    config.EnableCors();
+
 	}
     }
 }

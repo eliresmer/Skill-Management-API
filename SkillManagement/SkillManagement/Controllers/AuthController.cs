@@ -32,10 +32,9 @@ namespace SkillManagement.Controllers
 		return BadRequest("Username and password are required.");
 	    }
 
-	    var userManager = new UserManager<User>(new UserStore<User>(db));
-	    userManager.PasswordValidator = new PasswordValidator { RequiredLength = 6 };
+	    var userManager = ApplicationUserManager.Create(db);
 
-	    var user = new User(model.Username, model.Password, false);
+	    var user = new User { UserName = model.Username };
 	    IdentityResult result = await userManager.CreateAsync(user, model.Password);
 
 	    if (!result.Succeeded)
@@ -45,6 +44,7 @@ namespace SkillManagement.Controllers
 
 	    return Ok(new { user.Id, user.UserName });
 	}
+
 
     }
 }
