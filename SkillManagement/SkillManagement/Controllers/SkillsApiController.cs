@@ -5,10 +5,11 @@ using System.Web.Http.Cors;
 
 namespace SkillManagement.Controllers
 {
+    [EnableCors(origins: "*", headers: "*", methods: "*")]
     public class SkillsApiController : ApiController
     {
 	private readonly SkillManagementDBContext db = new SkillManagementDBContext();
-	[EnableCors(origins: "http://localhost", headers: "*", methods: "*")]
+	
 
 	public IHttpActionResult GetSkills()
 	{
