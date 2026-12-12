@@ -8,11 +8,17 @@ namespace SkillManagement.Models
     {
 	[Key]
 	[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-	public int SkillId { get; set; }
+	public int? SkillId { get; set; }
 	[Required]
 	public string SkillName { get; set; }
+
+	[Required]
 	public List<Keyword> Keywords { get; set; } = new List<Keyword>(); // many to many
+
+	[Required]
 	public string Description { get; set; } //one skill = one description
+
+	[Required]
 	public User User { get; set; } // one skill = one user
 
 	public Skill() { }   // EF needs this to load skills from the database

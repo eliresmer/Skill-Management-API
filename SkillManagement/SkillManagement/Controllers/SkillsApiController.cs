@@ -1,19 +1,22 @@
 ﻿using SkillManagement.Models;
 using System.Collections.Generic;
 using System.Data.Entity;
+using System.Data.Entity.Migrations;
 using System.Linq;
 using System.Web.Http;
 using System.Web.Http.Cors;
+using WebGrease.Css.Extensions;
 
 namespace SkillManagement.Controllers
 {
     // On the CLASS, so every endpoint (GET, POST, PUT, DELETE) allows cross-site calls
     [EnableCors(origins: "*", headers: "*", methods: "*")]
+    [Route("api/skills")]
     public class SkillsApiController : ApiController
     {
 	private readonly SkillManagementDBContext db = new SkillManagementDBContext();
 
-	// GET api/SkillsApi
+	// GET api/skills
 	public IHttpActionResult GetSkills()
 	{
 	    var skills = db.Skills
@@ -22,10 +25,17 @@ namespace SkillManagement.Controllers
 		    s.SkillId,
 		    s.SkillName,
 		    s.Description,
-		    UserName = s.User.UserName,
+		    s.User.UserName,
 		    Keywords = s.Keywords.Select(k => k.Key)
 		})
 		.ToList();
+	    return Ok(skills);
+	}
+
+	[Route("getbykey/{key}")]
+	public IHttpActionResult GetSkillsByKeyword(string key)
+	{
+	    var skills = db.Database.ExecuteSqlCommand("select * from skills s LEFT JOIN SkillKeywords sk ON s.SkillId = sk.Skill_SkillId WHERE Keyword_Key LIKE {0}%;", key);
 	    return Ok(skills);
 	}
 
@@ -39,7 +49,7 @@ namespace SkillManagement.Controllers
 		    s.SkillId,
 		    s.SkillName,
 		    s.Description,
-		    UserName = s.User.UserName,
+		    s.User.UserName,
 		    Keywords = s.Keywords.Select(k => k.Key)
 		})
 		.FirstOrDefault();
@@ -48,26 +58,11 @@ namespace SkillManagement.Controllers
 	    return Ok(skill);
 	}
 
-	// POST api/SkillsApi
-	public IHttpActionResult PostSkill(SkillInput input)
+	// POST api/Skills
+	public IHttpActionResult PostSkill(Skill skill)
 	{
-	    if (input == null || !ModelState.IsValid)
+	    if (skill == null || !ModelState.IsValid)
 		return BadRequest(ModelState);
-
-	    var skill = new Skill
-	    {
-		SkillName = input.SkillName,
-		Description = input.Description
-	    };
-
-	    if (!string.IsNullOrEmpty(input.UserId))
-	    {
-		skill.User = db.Users.Find(input.UserId);
-		if (skill.User == null)
-		    return BadRequest("No user with that id");
-	    }
-
-	    AddKeywords(skill, input.Keywords);
 
 	    db.Skills.Add(skill);
 	    db.SaveChanges();
@@ -76,40 +71,26 @@ namespace SkillManagement.Controllers
 			   new { skill.SkillId, skill.SkillName });
 	}
 
-	// PUT api/SkillsApi/5
-	public IHttpActionResult PutSkill(int id, SkillInput input)
+	// PUT api/Skills/5
+	// update a skill, if it doesnt exist then return notfound
+	public IHttpActionResult PutSkill(Skill skill)
 	{
-	    if (input == null || !ModelState.IsValid)
+	    if (skill.SkillId == null || !ModelState.IsValid)
 		return BadRequest(ModelState);
 
-	    var skill = db.Skills
+	    var matchingSkill = db.Skills
 		.Include(s => s.Keywords)
 		.Include(s => s.User)
-		.FirstOrDefault(s => s.SkillId == id);
-	    if (skill == null) return NotFound();
+		.FirstOrDefault(s => s.SkillId == skill.SkillId);
+	    if (matchingSkill == null) return NotFound();
 
-	    skill.SkillName = input.SkillName;
-	    skill.Description = input.Description;
-
-	    if (!string.IsNullOrEmpty(input.UserId))
-	    {
-		var user = db.Users.Find(input.UserId);
-		if (user == null) return BadRequest("No user with that id");
-		skill.User = user;
-	    }
-	    else
-	    {
-		skill.User = null;
-	    }
-
-	    skill.Keywords.Clear();
-	    AddKeywords(skill, input.Keywords);
+	    db.Skills.AddOrUpdate(skill);
 
 	    db.SaveChanges();
 	    return Ok(new { skill.SkillId, skill.SkillName });
 	}
 
-	// DELETE api/SkillsApi/5
+	// DELETE api/Skills/5
 	public IHttpActionResult DeleteSkill(int id)
 	{
 	    var skill = db.Skills.Find(id);
@@ -120,7 +101,8 @@ namespace SkillManagement.Controllers
 	    return Ok();
 	}
 
-	private void AddKeywords(Skill skill, List<string> words)
+	
+	 private void AddKeywords(Skill skill, List<string> words)
 	{
 	    if (words == null) return;
 
@@ -135,7 +117,7 @@ namespace SkillManagement.Controllers
 		skill.Keywords.Add(keyword);
 	    }
 	}
-
+	
 	protected override void Dispose(bool disposing)
 	{
 	    if (disposing) db.Dispose();
