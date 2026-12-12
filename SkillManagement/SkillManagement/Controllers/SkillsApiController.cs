@@ -32,14 +32,27 @@ namespace SkillManagement.Controllers
 	    return Ok(skills);
 	}
 
-	[Route("getbykey/{key}")]
-	public IHttpActionResult GetSkillsByKeyword(string key)
+	[Route("api/skills/getbykey")]
+	[Route("api/skills/getbykey/{key}")]
+	public IHttpActionResult GetSkillsByKeyword(string key = "")
 	{
-	    var skills = db.Database.ExecuteSqlCommand("select * from skills s LEFT JOIN SkillKeywords sk ON s.SkillId = sk.Skill_SkillId WHERE Keyword_Key LIKE {0}%;", key);
+	    var match = key + "%";
+	    var skills = db.Skills.Where(s => s.Keywords.Select(k => k.Key).Contains(key)).Select(s => new
+	    {
+		s.SkillId,
+		s.SkillName,
+		s.Description,
+		s.User.UserName,
+		Keywords = s.Keywords.Select(k => k.Key)
+	    })
+		.ToList();
+	  
+	    
 	    return Ok(skills);
 	}
 
 	// GET api/SkillsApi/5
+	[Route("api/skills/{id}")]
 	public IHttpActionResult GetSkill(int id)
 	{
 	    var skill = db.Skills
@@ -91,6 +104,7 @@ namespace SkillManagement.Controllers
 	}
 
 	// DELETE api/Skills/5
+	[Route("api/skills/delete/{id}")]
 	public IHttpActionResult DeleteSkill(int id)
 	{
 	    var skill = db.Skills.Find(id);
