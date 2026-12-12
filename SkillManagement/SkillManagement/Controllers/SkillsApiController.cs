@@ -36,8 +36,8 @@ namespace SkillManagement.Controllers
 	[Route("api/skills/getbykey/{key}")]
 	public IHttpActionResult GetSkillsByKeyword(string key = "")
 	{
-	    var match = key + "%";
-	    var skills = db.Skills.Where(s => s.Keywords.Select(k => k.Key).Contains(key)).Select(s => new
+	    // select the keywords, get their key strings, then see if the key appears WITHIN each key string
+	    var skills = db.Skills.Where(s => s.Keywords.Select(k => k.Key).Any(keystring => keystring.Contains(key))).Select(s => new
 	    {
 		s.SkillId,
 		s.SkillName,
