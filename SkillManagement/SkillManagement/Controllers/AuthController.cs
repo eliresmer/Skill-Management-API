@@ -2,11 +2,14 @@
 using Microsoft.AspNet.Identity.EntityFramework;
 using SkillManagement.Models;
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.Remoting.Messaging;
 using System.Threading.Tasks;
 using System.Web.Http;
+using System.Web.Http.Cors;
 
 namespace SkillManagement.Controllers
 {
+    
     public class RegisterDto
     {
 	[Required]
@@ -17,6 +20,7 @@ namespace SkillManagement.Controllers
     }
 
     [RoutePrefix("api/auth")]
+    [EnableCors(origins: "*", headers: "*", methods: "*")]
     public class AuthController : ApiController
     {
 	private readonly SkillManagementDBContext db = new SkillManagementDBContext();
@@ -25,6 +29,7 @@ namespace SkillManagement.Controllers
 	[AllowAnonymous]
 	[HttpPost]
 	[Route("register")]
+	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public async Task<IHttpActionResult> Register(RegisterDto model)
 	{
 	    if (model == null || !ModelState.IsValid)

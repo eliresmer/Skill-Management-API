@@ -17,6 +17,8 @@ namespace SkillManagement.Controllers
 	private readonly SkillManagementDBContext db = new SkillManagementDBContext();
 
 	// GET api/skills
+
+	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public IHttpActionResult GetSkills()
 	{
 	    var skills = db.Skills
@@ -31,9 +33,22 @@ namespace SkillManagement.Controllers
 		.ToList();
 	    return Ok(skills);
 	}
+	[Route("api/keywords")]
+	[EnableCors(origins: "*", headers: "*", methods: "*")]
+	public IHttpActionResult GetKeywords()
+	{
+	    var skills = db.Keywords
+		.Select(k => new
+		{
+		    k.Key
+		})
+		.ToList();
+	    return Ok(skills);
+	}
 
 	[Route("api/skills/getbykey")]
 	[Route("api/skills/getbykey/{key}")]
+	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public IHttpActionResult GetSkillsByKeyword(string key = "")
 	{
 	    // select the keywords, get their key strings, then see if the key appears WITHIN each key string
@@ -53,6 +68,7 @@ namespace SkillManagement.Controllers
 
 	// GET api/SkillsApi/5
 	[Route("api/skills/{id}")]
+	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public IHttpActionResult GetSkill(int id)
 	{
 	    var skill = db.Skills
@@ -72,6 +88,7 @@ namespace SkillManagement.Controllers
 	}
 
 	// POST api/Skills
+	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public IHttpActionResult PostSkill(Skill skill)
 	{
 	    if (skill == null || !ModelState.IsValid)
@@ -86,6 +103,7 @@ namespace SkillManagement.Controllers
 
 	// PUT api/Skills/5
 	// update a skill, if it doesnt exist then return notfound
+	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public IHttpActionResult PutSkill(Skill skill)
 	{
 	    if (skill.SkillId == null || !ModelState.IsValid)
@@ -104,6 +122,7 @@ namespace SkillManagement.Controllers
 	}
 
 	// DELETE api/Skills/5
+	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	[Route("api/skills/delete/{id}")]
 	public IHttpActionResult DeleteSkill(int id)
 	{
