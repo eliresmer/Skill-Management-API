@@ -19,9 +19,9 @@ namespace SkillManagement
 	    var corsPolicy = new CorsPolicy
 	    {
 		AllowAnyHeader = true,
-		AllowAnyMethod = true
+		AllowAnyMethod = true,
+		AllowAnyOrigin = true
 	    };
-	    corsPolicy.Origins.Add("http://localhost");
 
 	    app.UseCors(new CorsOptions
 	    {

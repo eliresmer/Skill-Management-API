@@ -20,7 +20,6 @@ namespace SkillManagement.Controllers
     }
 
     [RoutePrefix("api/auth")]
-    [EnableCors(origins: "*", headers: "*", methods: "*")]
     public class AuthController : ApiController
     {
 	private readonly SkillManagementDBContext db = new SkillManagementDBContext();
@@ -29,7 +28,6 @@ namespace SkillManagement.Controllers
 	[AllowAnonymous]
 	[HttpPost]
 	[Route("register")]
-	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public async Task<IHttpActionResult> Register(RegisterDto model)
 	{
 	    if (model == null || !ModelState.IsValid)

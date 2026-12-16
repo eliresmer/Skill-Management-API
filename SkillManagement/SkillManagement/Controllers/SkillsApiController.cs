@@ -9,16 +9,12 @@ using WebGrease.Css.Extensions;
 
 namespace SkillManagement.Controllers
 {
-    // On the CLASS, so every endpoint (GET, POST, PUT, DELETE) allows cross-site calls
-    [EnableCors(origins: "*", headers: "*", methods: "*")]
     [Route("api/skills")]
     public class SkillsApiController : ApiController
     {
 	private readonly SkillManagementDBContext db = new SkillManagementDBContext();
 
 	// GET api/skills
-
-	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public IHttpActionResult GetSkills()
 	{
 	    var skills = db.Skills
@@ -34,7 +30,6 @@ namespace SkillManagement.Controllers
 	    return Ok(skills);
 	}
 	[Route("api/keywords")]
-	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public IHttpActionResult GetKeywords()
 	{
 	    var skills = db.Keywords
@@ -48,7 +43,6 @@ namespace SkillManagement.Controllers
 
 	[Route("api/skills/getbykey")]
 	[Route("api/skills/getbykey/{key}")]
-	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public IHttpActionResult GetSkillsByKeyword(string key = "")
 	{
 	    // select the keywords, get their key strings, then see if the key appears WITHIN each key string
@@ -66,9 +60,25 @@ namespace SkillManagement.Controllers
 	    return Ok(skills);
 	}
 
+	[Route("api/skills/getbyuser/{user}")]
+	public IHttpActionResult GetSkillsByUser(string user = "")
+	{
+	   
+	    var skills = db.Skills.Where(s => s.User.UserName.ToLower().Equals(user.ToLower())).Select(s => new
+	    {
+		s.SkillId,
+		s.SkillName,
+		s.Description,
+		s.User.UserName,
+		Keywords = s.Keywords.Select(k => k.Key)
+	    })
+		.ToList();
+
+	    return Ok(skills);
+	}
+
 	// GET api/SkillsApi/5
 	[Route("api/skills/{id}")]
-	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public IHttpActionResult GetSkill(int id)
 	{
 	    var skill = db.Skills
@@ -88,9 +98,23 @@ namespace SkillManagement.Controllers
 	}
 
 	// POST api/Skills
-	[EnableCors(origins: "*", headers: "*", methods: "*")]
-	public IHttpActionResult PostSkill(Skill skill)
+	public IHttpActionResult PostSkill(SkillInput skillInput)
 	{
+	   
+	    Skill skill = new Skill();
+	    User user = db.Users.Where((u) => u.UserName.Equals(skillInput.Username)).First();
+	    skill.SkillName = skillInput.SkillName;
+	    skill.User = user;
+	    skill.Description = skillInput.Description;
+	    List<string> keywords = skillInput.Keywords.Split(',').ToList();
+
+	    foreach (string key in keywords)
+	    {
+		Keyword keyword = new Keyword();
+		keyword.Key = key;
+		skill.Keywords.Add(keyword);
+	    }
+
 	    if (skill == null || !ModelState.IsValid)
 		return BadRequest(ModelState);
 
@@ -103,7 +127,6 @@ namespace SkillManagement.Controllers
 
 	// PUT api/Skills/5
 	// update a skill, if it doesnt exist then return notfound
-	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public IHttpActionResult PutSkill(Skill skill)
 	{
 	    if (skill.SkillId == null || !ModelState.IsValid)
@@ -122,7 +145,6 @@ namespace SkillManagement.Controllers
 	}
 
 	// DELETE api/Skills/5
-	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	[Route("api/skills/delete/{id}")]
 	public IHttpActionResult DeleteSkill(int id)
 	{
